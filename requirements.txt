@@ -1,0 +1,6 @@
+flask
+google-genai
+pydantic
+reportlab
+python-dotenv
+gunicorn
