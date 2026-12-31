@@ -1,34 +1,58 @@
-# Said & Unsaid: backend
+# Said & Unsaid
 
 **Live demo:** https://said-and-unsaid.onrender.com
 
-## Run
+Turns a vague client request into a reviewed, editable project brief.
+Built by **The Gap Finders**: Rohit Roy, Prantik Banerjee and Deepika Shaw.
+
+## How to use
+1. Paste a client request and click **Analyze request**.
+2. Review what is Confirmed, Unclear and Missing.
+3. Edit the findings.
+4. Copy the brief or export it as a PDF.
+
+The free server sleeps when idle, so the first visit can take about a minute.
+
+## Features
+- Confirmed requirements linked to the client's own words
+- Unclear wording and missing decisions kept separate
+- Prioritised client questions and a deliverables checklist
+- Editable brief, copy, Markdown download and PDF export
+
+## Tech stack
+Python, Flask, Google Gemini API, ReportLab, Render. The interface is served from `static/index.html`.
+
+## Project structure
+| Path | Purpose |
+|---|---|
+| `app.py` | Web server and API |
+| `analyzer.py` | Gemini analysis and quote checking |
+| `brief.py` | Brief, checklist, questions and PDF |
+| `static/` | Built frontend |
+| `tests/` | Automated tests |
+
+## Run locally (Windows PowerShell)
     python -m venv .venv
-    source .venv/bin/activate      # Windows: .venv\Scripts\activate
+    .venv\Scripts\Activate.ps1
     pip install -r requirements.txt
-    cp .env.example .env           # add your Gemini API key
-    python app.py                  # http://localhost:5000
-Tests: `pip install pytest` then `python -m pytest`
+    copy .env.example .env      # then add your Gemini API key to .env
+    python app.py               # open http://localhost:5000
 
-## Deploy on Render
-Push to GitHub, create a Blueprint from the repo, and set GEMINI_API_KEY.
+On Mac or Linux, use `source .venv/bin/activate` and `cp`.
+Tests: `pip install pytest`, then `python -m pytest`.
 
-## API (JSON). Put the frontend in `static/` (index.html), same origin.
-| Endpoint | Send | Returns |
-|---|---|---|
-| POST /api/analyze | {text} | original, confirmed, unclear, missing, warnings, questions, checklist, brief, completeness, brief_text |
-| POST /api/brief | {original, confirmed, unclear, missing} | questions, checklist, brief, completeness, brief_text |
-| POST /api/export/pdf | {brief_text} | PDF file |
-
-Errors are {error: "message"}. `start`/`end` give highlight positions (counted in Unicode code
-points: in JavaScript use `Array.from(original).slice(start, end)`).
-Copy uses `navigator.clipboard.writeText(brief_text)`.
+## API
+| Endpoint | Send |
+|---|---|
+| `POST /api/analyze` | `{text}` |
+| `POST /api/brief` | `{original, confirmed, unclear, missing}` |
+| `POST /api/export/pdf` | `{brief_text}` |
 
 ## Privacy and limits
-- Requests are not stored or logged by this app. They are sent to Google Gemini.
-- Quotes are verified, but summaries still need human review.
+- Requests are not stored by this app. They are sent to Google Gemini.
+- Do not paste passwords, payment details or private keys.
+- Results are AI-assisted drafts and need human review.
 - PDF export supports Latin-script text only.
-- The rate limit is basic and per server process.
 
 ## AI disclosure
-The first version of this backend was written with Claude (Anthropic).
+Claude (Anthropic) wrote the first version of the backend and made fixes to the built frontend. The frontend was created with Google AI Studio. The app uses Google Gemini to analyse requests.
